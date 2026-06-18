@@ -1,0 +1,302 @@
+{
+  "name": "chemiframe",
+  "version": "3.0.0",
+  "description": "High-level chemical programming compiler — self-contained, marketplace-ready. Parse intents, plan routes, verify contracts, simulate reactions (RDKit/rule-based), predict retrosynthesis, and generate XDL execution artifacts. Supports 14 reaction blueprints across small molecule, biopolymer, and chemo-bio domains. Bundled Python source — no external dependencies beyond Python 3.8+ on PATH.",
+  "author": "James Paul Jackson",
+  "icon": "flask",
+  "homepage": "https://github.com/jacksonjp0311-gif/CHEMIFRAME",
+  "displayName": "CHEMIFRAME",
+  "category": "science",
+  "tags": [
+    "chemistry",
+    "chemical-programming",
+    "synthesis",
+    "xdl",
+    "blueprints",
+    "contract-verification",
+    "oligonucleotide",
+    "chemo-bio",
+    "hybrid",
+    "small-molecule",
+    "sequence-assembly",
+    "retrosynthesis",
+    "protocol-design",
+    "wet-lab",
+    "automation",
+    "science",
+    "rdkit",
+    "grignard",
+    "diels-alder",
+    "click-chemistry",
+    "friedel-crafts",
+    "reductive-amination",
+    "snar",
+    "enzymatic",
+    "biocatalysis"
+  ],
+  "tools": [
+    {
+      "type": "chemiframe-demo",
+      "entryPoint": "./chemiframe-demo.js",
+      "schema": {
+        "title": "CHEMIFRAME Demo",
+        "category": "action",
+        "type": "chemiframe-demo",
+        "icon": "play",
+        "description": "Run a pre-built demo pipeline (Suzuki coupling, oligonucleotide synthesis, or chemo-bio hybrid). Great for testing or learning.",
+        "parameters": {
+          "demo_type": {
+            "type": "string",
+            "inputType": "select",
+            "options": ["small_molecule", "sequence", "hybrid"],
+            "required": false,
+            "description": "Which demo to run. Default: small_molecule (Suzuki coupling)."
+          },
+          "simulate": {
+            "type": "boolean",
+            "required": false,
+            "description": "Whether to run simulation after compilation. Default: true."
+          }
+        },
+        "outputs": {
+          "success": { "type": "boolean" },
+          "demo_type": { "type": "string" },
+          "intent": { "type": "object" },
+          "route": { "type": "object" },
+          "contracts": { "type": "object" },
+          "run_id": { "type": "string" },
+          "status": { "type": "string" },
+          "simulated": { "type": "boolean" }
+        }
+      }
+    },
+    {
+      "type": "chemiframe-blueprints",
+      "entryPoint": "./chemiframe-blueprints.js",
+      "schema": {
+        "title": "CHEMIFRAME Blueprints",
+        "category": "action",
+        "type": "chemiframe-blueprints",
+        "icon": "list",
+        "description": "List all 14 available reaction blueprints with admissibility criteria, step templates, typical yields, catalysts, and temperatures.",
+        "parameters": {
+          "domain_filter": {
+            "type": "string",
+            "inputType": "select",
+            "options": ["all", "small_molecule", "sequence_defined_biopolymer", "oligonucleotide_synthesis", "hybrid_chemo_bio"],
+            "required": false,
+            "description": "Filter blueprints by target domain. Default: all."
+          }
+        },
+        "outputs": {
+          "success": { "type": "boolean" },
+          "blueprints": { "type": "array" },
+          "count": { "type": "number" }
+        }
+      }
+    },
+    {
+      "type": "chemiframe-compile",
+      "entryPoint": "./chemiframe-compile.js",
+      "schema": {
+        "title": "CHEMIFRAME Compile",
+        "category": "action",
+        "type": "chemiframe-compile",
+        "icon": "flask",
+        "description": "Compile a chemical intent into a verified route with contracts and XDL artifact. Full pipeline: intent → blueprint → route → contracts → XDL.",
+        "parameters": {
+          "intent": {
+            "type": "string",
+            "inputType": "codearea",
+            "required": true,
+            "description": "Chemical intent as YAML or JSON. Must include target_family, target_domain, inputs. Optional: constraints, objectives.",
+            "placeholder": "target_family: aryl_coupled_scaffold\ntarget_domain: small_molecule\ninputs: [aryl_halide, boronic_acid]\nconstraints:\n  max_steps: 6\n  green_solvents_only: true\n  min_detectability_score: 0.90\nobjectives: [yield, purity, atom_economy]"
+          },
+          "domain": {
+            "type": "string",
+            "inputType": "select",
+            "options": ["small_molecule", "sequence_defined_biopolymer", "oligonucleotide_synthesis", "hybrid_chemo_bio"],
+            "required": false,
+            "description": "Override the target domain from the intent."
+          }
+        },
+        "outputs": {
+          "success": { "type": "boolean" },
+          "route": { "type": "object" },
+          "contracts": { "type": "object" },
+          "xdl": { "type": "string" },
+          "route_id": { "type": "string" },
+          "blueprint": { "type": "string" },
+          "error": { "type": "string" }
+        }
+      }
+    },
+    {
+      "type": "chemiframe-validate",
+      "entryPoint": "./chemiframe-validate.js",
+      "schema": {
+        "title": "CHEMIFRAME Validate",
+        "category": "action",
+        "type": "chemiframe-validate",
+        "icon": "check",
+        "description": "Run contract verification on a chemical intent without full compilation. Checks detectability, assembly bounds, decision points, and route admissibility.",
+        "parameters": {
+          "intent": {
+            "type": "string",
+            "inputType": "codearea",
+            "required": true,
+            "description": "Chemical intent as YAML or JSON."
+          }
+        },
+        "outputs": {
+          "success": { "type": "boolean" },
+          "contracts": { "type": "object" },
+          "detectability_ok": { "type": "boolean" },
+          "assembly_bound_ok": { "type": "boolean" },
+          "dec_points_defined": { "type": "boolean" },
+          "route_admissible": { "type": "boolean" }
+        }
+      }
+    },
+    {
+      "type": "chemiframe-simulate",
+      "entryPoint": "./chemiframe-simulate.js",
+      "schema": {
+        "title": "CHEMIFRAME Simulate",
+        "category": "action",
+        "type": "chemiframe-simulate",
+        "icon": "beaker",
+        "description": "Simulate a compiled route through the three-tier simulation engine (RDKit → IBM RXN → rule-based). Returns DEC events, yield predictions, and trace.",
+        "parameters": {
+          "intent": {
+            "type": "string",
+            "inputType": "codearea",
+            "required": true,
+            "description": "Chemical intent as YAML or JSON."
+          }
+        },
+        "outputs": {
+          "success": { "type": "boolean" },
+          "run_id": { "type": "string" },
+          "dec_events": { "type": "array" },
+          "simulation": { "type": "object" },
+          "route": { "type": "object" },
+          "status": { "type": "string" }
+        }
+      }
+    },
+    {
+      "type": "chemiframe-retrosynthesis",
+      "entryPoint": "./chemiframe-retrosynthesis.js",
+      "schema": {
+        "title": "CHEMIFRAME Retrosynthesis",
+        "category": "action",
+        "type": "chemiframe-retrosynthesis",
+        "icon": "branch",
+        "description": "Predict retrosynthetic pathways for a target molecule. Accepts SMILES strings or target names.",
+        "parameters": {
+          "target": {
+            "type": "string",
+            "required": false,
+            "description": "Target molecule name (e.g. 'triazole', 'cyclohexene')."
+          },
+          "target_smiles": {
+            "type": "string",
+            "required": false,
+            "description": "Target molecule as SMILES string (e.g. 'c1ccccc1')."
+          },
+          "max_steps": {
+            "type": "number",
+            "required": false,
+            "description": "Maximum retrosynthetic steps. Default: 5."
+          }
+        },
+        "outputs": {
+          "success": { "type": "boolean" },
+          "products": { "type": "array" },
+          "confidence": { "type": "number" },
+          "engine": { "type": "string" }
+        }
+      }
+    },
+    {
+      "type": "chemiframe-execute",
+      "entryPoint": "./chemiframe-execute.js",
+      "schema": {
+        "title": "CHEMIFRAME Execute",
+        "category": "action",
+        "type": "chemiframe-execute",
+        "icon": "run",
+        "description": "Full end-to-end execution: compile → verify → execute → trace. Runs the route through the CHEMIFRAME runtime orchestrator.",
+        "parameters": {
+          "intent": {
+            "type": "string",
+            "inputType": "codearea",
+            "required": true,
+            "description": "Chemical intent as YAML or JSON."
+          },
+          "dry_run": {
+            "type": "boolean",
+            "required": false,
+            "description": "If true, compiles and verifies but does not execute. Default: false."
+          }
+        },
+        "outputs": {
+          "success": { "type": "boolean" },
+          "run_id": { "type": "string" },
+          "status": { "type": "string" },
+          "trace_path": { "type": "string" },
+          "route": { "type": "object" },
+          "contracts": { "type": "object" }
+        }
+      }
+    },
+    {
+      "type": "chemiframe-check-env",
+      "entryPoint": "./chemiframe-check-env.js",
+      "schema": {
+        "title": "CHEMIFRAME Check Environment",
+        "category": "action",
+        "type": "chemiframe-check-env",
+        "icon": "gear",
+        "description": "Check the runtime environment: Python version, RDKit availability, IBM RXN API key status. Use this first if you're having issues.",
+        "parameters": {},
+        "outputs": {
+          "success": { "type": "boolean" },
+          "python": { "type": "string" },
+          "rdkit": { "type": "boolean" },
+          "ibm_rxn": { "type": "boolean" },
+          "simulation_tier": { "type": "string" },
+          "active_tier": { "type": "string" },
+          "warnings": { "type": "array" }
+        }
+      }
+    },
+    {
+      "type": "chemiframe-quickstart",
+      "entryPoint": "./chemiframe-quickstart.js",
+      "schema": {
+        "title": "CHEMIFRAME Quickstart",
+        "category": "action",
+        "type": "chemiframe-quickstart",
+        "icon": "book",
+        "description": "Get a curated quickstart guide with example intents for each domain. Perfect for new users or AI agents learning the intent format.",
+        "parameters": {
+          "format": {
+            "type": "string",
+            "inputType": "select",
+            "options": ["markdown", "json"],
+            "required": false,
+            "description": "Output format. Default: markdown."
+          }
+        },
+        "outputs": {
+          "success": { "type": "boolean" },
+          "guide": { "type": "string" },
+          "examples": { "type": "object" },
+          "count": { "type": "number" }
+        }
+      }
+    }
+  ]
+}
